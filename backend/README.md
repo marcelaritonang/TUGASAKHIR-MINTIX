@@ -1,175 +1,100 @@
-# Sistem Backend NFT Tiket Konser Musik Berbasis Solana Blockchain
+# Mintix API
 
-Backend aplikasi untuk minting dan manajemen NFT tiket konser musik menggunakan Smart Contract pada blockchain Solana.
+The Express API used by the Mintix frontend. It stores concerts, users, and ticket records in MongoDB, serves uploaded event posters, and coordinates seat reservations with Socket.IO.
 
-## 📑 Deskripsi
+The server entry point is `src/server.js`.
 
-Aplikasi ini adalah bagian dari proyek tugas akhir dengan judul **"MINTING NFT PADA SOLANA BLOCKCHAIN UNTUK TIKET KONSER MUSIK MENGGUNAKAN SMART CONTRACT BERBASIS WEB3.0"**. Backend ini menyediakan API yang menghubungkan aplikasi web dengan program smart contract pada blockchain Solana untuk memfasilitasi pembuatan, validasi, dan manajemen NFT yang berfungsi sebagai tiket konser yang aman dan tidak dapat dipalsukan.
+## Local setup
 
-## 🛠️ Teknologi Yang Digunakan
-
-- **Node.js** - Runtime environment
-- **Express.js** - Framework web untuk API
-- **MongoDB** - Database untuk penyimpanan metadata
-- **Solana Web3.js** - Library untuk interaksi dengan blockchain Solana
-- **@solana/spl-token** - Library untuk operasi token Solana
-- **Docker** - Containerization
-- **JSON Web Token (JWT)** - Autentikasi dan otorisasi
-- **Anchor** - Framework untuk pengembangan program Solana
-
-## ✨ Fitur Utama
-
-- **Manajemen Konser**: Membuat, mengubah, dan menghapus data konser
-- **Minting NFT Tiket**: Membuat NFT yang berisi metadata tiket konser
-- **Verifikasi Tiket**: Memvalidasi keaslian tiket dengan blockchain
-- **Manajemen Pengguna**: Registrasi, login, dan manajemen profil
-- **Integrasi Wallet**: Koneksi dengan wallet Solana
-- **Antarmuka Admin**: Endpoint untuk manajemen konser oleh admin
-
-## 🚀 Cara Menjalankan Aplikasi
-
-### Prasyarat
-
-- Node.js v16+ 
-- Docker dan Docker Compose
-- Solana CLI (opsional, untuk development)
-- Phantom Wallet atau wallet Solana lainnya
-
-### Langkah-langkah Instalasi (Pengembangan Lokal)
-
-1. **Clone repository**
+Install Node.js, npm, and MongoDB, then run the following from the repository root:
 
 ```bash
-git clone https://github.com/username/concert-nft-tickets-backend.git
-cd concert-nft-tickets-backend
-```
-
-2. **Install dependencies**
-
-```bash
-npm install
-```
-
-3. **Setup file .env**
-
-```bash
+cd backend
+npm ci
 cp .env.example .env
-# Edit file .env sesuai kebutuhan
 ```
 
-4. **Jalankan dengan Docker Compose**
+Fill in `.env` with your local settings:
+
+```dotenv
+PORT=5000
+MONGO_URI=mongodb://localhost:27017/concert_nft_tickets
+JWT_SECRET=
+SOLANA_RPC_URL=https://api.testnet.solana.com
+NODE_ENV=development
+```
+
+Set `JWT_SECRET` to a random value before starting the server. Keep the populated `.env` file local.
 
 ```bash
-docker-compose up -d
+npm run dev
 ```
 
-5. **Atau jalankan tanpa Docker**
+Use `npm start` to run the server without the development watcher. The default API address is [localhost:5000/api](http://localhost:5000/api).
+
+Check the server health with:
 
 ```bash
-# Pastikan MongoDB berjalan
-npm start
+curl http://localhost:5000/health
 ```
 
-Server akan berjalan pada port yang ditentukan di file .env (default: 5000)
+## Configuration
 
-## 🔌 Struktur Proyek
+| Variable         | Usage                                                                  |
+| ---------------- | ---------------------------------------------------------------------- |
+| `PORT`           | HTTP server port; defaults to 5000                                     |
+| `MONGO_URI`      | MongoDB connection string                                              |
+| `DATABASE_URL`   | Alternative MongoDB connection string; takes priority over `MONGO_URI` |
+| `JWT_SECRET`     | JWT and session signing secret                                         |
+| `SOLANA_RPC_URL` | RPC endpoint used by the blockchain service                            |
+| `FRONTEND_URL`   | Frontend origin included in the CORS configuration                     |
+| `NODE_ENV`       | Development or production behavior                                     |
 
-```
-├── src/
-│   ├── config/         # Konfigurasi aplikasi
-│   ├── controllers/    # Controller untuk endpoint API
-│   ├── middleware/     # Middleware Express 
-│   ├── models/         # Model data MongoDB
-│   ├── routes/         # Definisi rute API
-│   ├── utils/          # Fungsi utilitas
-│   └── index.js        # Entry point aplikasi
-├── scripts/            # Script utilitas
-├── public/             # File publik dan uploads
-├── idl/                # Interface Definition Language untuk Anchor
-├── Dockerfile          # Konfigurasi Docker
-├── docker-compose.yml  # Konfigurasi Docker Compose
-└── package.json        # Dependensi dan scripts
-```
+The database fallback points to the Docker hostname `concert-mongodb`. Set `MONGO_URI` explicitly when running MongoDB on your own machine.
 
-## 🔗 API Endpoints
+## API routes
 
-### Autentikasi
+Routes are registered in `src/server.js`. The main groups are:
 
-- `POST /api/auth/register` - Registrasi pengguna baru
-- `POST /api/auth/login` - Login pengguna
-- `GET /api/auth/me` - Mendapatkan info pengguna yang login
+| Prefix            | Purpose                                                                   |
+| ----------------- | ------------------------------------------------------------------------- |
+| `/api/auth`       | Wallet login, nonce requests, session validation, and logout              |
+| `/api/concerts`   | Concert listings, event submissions, seat information, and review updates |
+| `/api/tickets`    | Ticket records, minting requests, reservations, resale, and verification  |
+| `/api/admin`      | Admin review queues and concert statistics                                |
+| `/api/blockchain` | Transaction lookup and blockchain-related requests                        |
 
-### Konser
+Examples from the current route definitions:
 
-- `GET /api/concerts` - Mendapatkan daftar konser
-- `GET /api/concerts/:id` - Mendapatkan detail konser
-- `POST /api/concerts` - Membuat konser baru (admin)
-- `PUT /api/concerts/:id` - Mengupdate konser (admin)
-- `DELETE /api/concerts/:id` - Menghapus konser (admin)
+| Method | Route                         | Purpose                                                  |
+| ------ | ----------------------------- | -------------------------------------------------------- |
+| GET    | `/api/concerts`               | List concerts                                            |
+| POST   | `/api/concerts`               | Submit an event; accepts a `posterImage` multipart field |
+| GET    | `/api/concerts/me/pending`    | View the connected organizer's submissions               |
+| GET    | `/api/tickets`                | Read the authenticated user's tickets                    |
+| POST   | `/api/tickets/mint`           | Submit a ticket creation request                         |
+| GET    | `/api/tickets/market`         | List tickets available for resale                        |
+| PUT    | `/api/tickets/:id/verify`     | Mark a ticket as verified                                |
+| GET    | `/api/admin/concerts/pending` | Read the admin review queue                              |
 
-### Tiket
+Protected routes read the JWT from the `x-auth-token` header. See the route files for the middleware applied to each endpoint.
 
-- `POST /api/tickets/mint` - Mint NFT tiket baru
-- `GET /api/tickets` - Mendapatkan daftar tiket pengguna
-- `GET /api/tickets/:id` - Mendapatkan detail tiket
-- `POST /api/tickets/verify` - Verifikasi tiket
+## Source layout
 
-## 🔐 Integrasi Blockchain Solana
+| Path                  | Contents                                         |
+| --------------------- | ------------------------------------------------ |
+| `src/controllers/`    | Request handlers                                 |
+| `src/models/`         | MongoDB schemas                                  |
+| `src/routes/`         | API routes and route-specific middleware         |
+| `src/services/`       | Blockchain, WebSocket, and seat-locking services |
+| `src/middleware/`     | Authentication and admin checks                  |
+| `src/utils/upload.js` | Poster upload handling                           |
+| `public/uploads/`     | Uploaded images served at `/uploads`             |
+| `idl/`                | Anchor program interface                         |
+| `scripts/`            | Database inspection and IDL utilities            |
 
-Backend ini terintegrasi dengan Solana blockchain melalui:
+## Current limitations
 
-1. **Program Smart Contract** - Untuk minting dan verifikasi NFT
-2. **Metadata Standard** - Menggunakan Metaplex Metadata Standard
-3. **NFT Storage** - Metadata tiket disimpan dengan IPFS melalui NFT.Storage
-4. **Transaction Handling** - Memproses transaksi blockchain dengan retry dan monitoring
+Seat locks use server memory, so they are cleared when the server restarts. This version does not have an automated backend test suite configured. Wallet authentication and transaction flows still need end-to-end verification with the frontend and deployed Solana program.
 
-## 🧪 Testing
-
-```bash
-# Menjalankan unit tests
-npm test
-
-# Menjalankan tests untuk integrasi blockchain
-npm run test:blockchain
-```
-
-## 🚢 Deployment
-
-Untuk deployment produksi, disarankan menggunakan VPS dengan Docker Compose. Lihat [DEPLOYMENT.md](DEPLOYMENT.md) untuk panduan lengkap deployment.
-
-## 📝 Pengembangan
-
-### Menambahkan Endpoint Baru
-
-1. Buat controller baru di `src/controllers/`
-2. Tambahkan route di `src/routes/`
-3. Register route di `src/index.js`
-
-### Modifikasi Model Data
-
-1. Update schema di `src/models/`
-2. Jalankan migrasi jika diperlukan
-
-### Interaksi Dengan Smart Contract
-
-Untuk berinteraksi dengan smart contract pada Solana:
-
-1. Gunakan utilitas di `src/utils/blockchain.js`
-2. Ikuti panduan di [BLOCKCHAIN_INTEGRATION.md](BLOCKCHAIN_INTEGRATION.md)
-
-## 🤝 Kontribusi
-
-Kontribusi sangat dihargai. Silakan buat pull request atau laporkan issue.
-
-## 📄 Lisensi
-
-[MIT](LICENSE)
-
-## 👥 Kontak
-
-- Pengembang: [Nama Anda]
-- Email: [Email Anda]
-
----
-
-**Catatan**: Proyek ini merupakan bagian dari tugas akhir. Penggunaan aplikasi ini untuk tujuan komersial memerlukan izin tertulis.
+See the [project overview](../README.md) for the rest of Mintix.

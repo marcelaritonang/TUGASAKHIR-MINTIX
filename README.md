@@ -1,15 +1,58 @@
-# 🎟️ Mintix - NFT Ticketing on Solana Blockchain
+# Mintix
 
-Mintix is a Web3-based NFT ticketing platform that allows users to mint and verify concert tickets on the **Solana Blockchain** using **smart contracts**. This platform is designed as part of a final thesis project focused on transparency, security, and decentralization in digital event ticketing.
+Concert ticketing on Solana, developed for my final-year thesis.
 
----
+Mintix brings event browsing, seat selection, and wallet-based ticketing into one web application. This repository contains the React frontend, the Node.js API, and the Solana program written with Anchor.
 
-## ✨ Features
+## What the project covers
 
-- 🎫 Mint concert tickets as NFTs on Solana
-- 🔐 Secure, verifiable ownership of tickets
-- 🌐 Web3 integration with wallet (Phantom)
-- 💻 Built with Next.js, Anchor, and Tailwind CSS
-- ⚡ Fast and low-cost transactions on Solana Devnet
+- Browsing concerts, ticket sections, and available seats.
+- Submitting an event with its details and poster for admin review.
+- Connecting a Solana wallet and creating a ticket.
+- Viewing owned tickets, listing tickets for resale, and checking tickets at entry.
+- Tracking seat availability through the API and Socket.IO.
 
-KELARRRR
+## Project structure
+
+| Directory                                                      | Contents                                                                     |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [app/](app/)                                                   | React 18 frontend with React Router, Tailwind CSS, and Solana Wallet Adapter |
+| [backend/](backend/)                                           | Express API, MongoDB models, uploads, and seat-locking services              |
+| [programs/concert_nft_tickets/](programs/concert_nft_tickets/) | Rust program for concert and ticket accounts                                 |
+| [tests/](tests/)                                               | Anchor integration tests                                                     |
+| [scripts/](scripts/)                                           | Scripts for interacting with the Solana program                              |
+
+The browser handles the wallet connection. The API stores application records in MongoDB and serves event posters. The Solana program defines the concert and ticket instructions.
+
+## Running locally
+
+Start MongoDB and the API before running the frontend.
+
+1. Follow the [backend setup](backend/README.md) to configure the database and start the API.
+2. Follow the [frontend setup](app/README.md) to install dependencies and start the web application.
+3. Open [localhost:3000](http://localhost:3000) and connect a wallet when a flow requires one.
+
+The API uses port 5000 by default. The frontend API URL includes the `/api` suffix.
+
+## Solana program
+
+The Rust program uses Anchor 0.28.0. Working on the program also requires Rust, the Solana CLI, Anchor CLI, and the root JavaScript dependencies.
+
+From the repository root:
+
+```bash
+yarn install
+anchor build
+```
+
+`anchor test` runs the integration tests in `tests/`. Check the wallet path and cluster in [Anchor.toml](Anchor.toml) before running it.
+
+The frontend currently points to Solana Testnet, while the Anchor provider defaults to Localnet. Keep the network, deployed program ID, and IDL aligned when testing the full flow.
+
+## Development status
+
+This is an academic prototype. Frontend and API cleanup is ongoing, along with end-to-end testing of wallet sign-in, ticket creation, resale, and verification.
+
+## Author
+
+[Rianco Marcellino Andreas](https://github.com/marcelaritonang)

@@ -1,70 +1,59 @@
-# Getting Started with Create React App
+# Mintix frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The web application for browsing concerts, creating events, selecting seats, and managing tickets through a Solana wallet.
 
-## Available Scripts
+Built with React 18, React Router, Tailwind CSS, and Solana Wallet Adapter. The build uses Create React App with `react-app-rewired` for the browser polyfills needed by the Solana libraries.
 
-In the project directory, you can run:
+## Local setup
 
-### `npm start`
+Run these commands from the repository root:
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```bash
+cd app
+npm ci
+cp .env.example .env.local
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Set the local API and RPC URLs in `.env.local`:
 
-### `npm test`
+```dotenv
+REACT_APP_API_URL=http://localhost:5000/api
+REACT_APP_SOLANA_RPC_URL=https://api.testnet.solana.com
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Start the API using the [backend instructions](../backend/README.md), then start the frontend:
 
-### `npm run build`
+```bash
+npm start
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Open [localhost:3000](http://localhost:3000). Restart the development server after changing environment variables.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Commands
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+| Command         | Purpose                                 |
+| --------------- | --------------------------------------- |
+| `npm start`     | Run the development server              |
+| `npm run build` | Write the production bundle to `build/` |
+| `npm test`      | Open the Jest test runner               |
 
-### `npm run eject`
+The test setup still needs work; the starter assertion in `src/App.test.js` does not describe the current application.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Source layout
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+| Path              | Contents                                         |
+| ----------------- | ------------------------------------------------ |
+| `src/pages/`      | Home and concert detail pages                    |
+| `src/components/` | Booking, ticket, organizer, and admin interfaces |
+| `src/context/`    | Shared concert and ticket state                  |
+| `src/services/`   | API, authentication, and blockchain calls        |
+| `src/utils/`      | Anchor setup, formatting, and ticket helpers     |
+| `src/idl.json`    | Solana program interface used by the client      |
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+## Wallet and network settings
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+The wallet provider in `src/App.js` and the Anchor connection in `src/utils/anchor.js` currently use Testnet. The payment service reads `REACT_APP_SOLANA_RPC_URL` separately.
 
-## Learn More
+Changing an environment variable alone does not switch every connection. Check those files together when changing networks or deploying another program.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+The API address must include `/api`. The frontend also contains older requests with fixed addresses, which are part of the ongoing API cleanup.
