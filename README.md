@@ -4,6 +4,8 @@ Concert ticketing on Solana, developed for my final-year thesis.
 
 Mintix brings event browsing, seat selection, and wallet-based ticketing into one web application. This repository contains the React frontend, the Node.js API, and the Solana program written with Anchor.
 
+**Live demo:** [tugasakhir-mintix-bjin.vercel.app](https://tugasakhir-mintix-bjin.vercel.app). The hosted API is no longer running, so the demo shows the interface only. Run the API locally for the full flow.
+
 ## What the project covers
 
 - Browsing concerts, ticket sections, and available seats.
@@ -33,6 +35,8 @@ Start MongoDB and the API before running the frontend.
 3. Open [localhost:3000](http://localhost:3000) and connect a wallet when a flow requires one.
 
 The API uses port 5000 by default. The frontend API URL includes the `/api` suffix.
+
+To run MongoDB and the API with Docker instead, set `JWT_SECRET` in a `.env` file at the repository root and run `docker compose up`.
 
 ## Solana program
 
